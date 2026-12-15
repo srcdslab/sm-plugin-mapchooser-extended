@@ -48,7 +48,7 @@
 #tryinclude <PlayerManager>
 #define REQUIRE_PLUGIN
 
-#define RTVE_VERSION "1.13.2"
+#define RTVE_VERSION "1.13.3"
 
 // AFKManager has no forward: how often the AFK players are re-evaluated
 #define RTV_AFK_RECOUNT_INTERVAL 10.0
@@ -610,7 +610,9 @@ void AttemptRTV(int client)
 {
 	// A connected client that is not in game yet can still run sm_rtv:
 	// replying to it would throw "Client is not in game".
-	if (!client || !IsClientInGame(client))
+	// A bot never votes (IsRTVVoter) and GetClientTime throws "Client is a bot"
+	// when an admin makes one say rtv with sm_fakecommand.
+	if (!client || !IsClientInGame(client) || IsFakeClient(client))
 	{
 		return;
 	}
